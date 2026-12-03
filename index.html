@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>门店订单埋点看板 · 新零帮</title>
+<style>
+:root{color-scheme:light;--brand:#4166d4;--blue:#315ac5;--pale:#eef3ff;--ink:#202a3b;--muted:#626f83;--line:#e3e8f0;--surface:#f3f5f8;--nav:#f0f4fc;--orange:#b1621b;--shadow:0 1px 2px #23406008}
+*{box-sizing:border-box}body{margin:0;background:var(--surface);color:var(--ink);font:13px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+.top{height:46px;background:var(--brand);color:#fff;display:flex;align-items:center;padding:0 22px;gap:22px}.brand{font-size:21px;font-weight:750;letter-spacing:1px}.top-divider{height:18px;border-left:1px solid #b0c1fa}.top-system{font-weight:600}.top-user{margin-left:auto;font-size:12px;color:#f1f5ff}
+.shell{display:grid;min-height:calc(100vh - 46px);grid-template-columns:150px minmax(0,1fr)}.side{background:var(--nav);border-right:1px solid #dce5f4}.side-title{padding:16px;font-weight:700;border-bottom:1px solid #e2eafa;background:white}.side-item{padding:10px 15px;color:#59677e;display:flex;align-items:center;gap:9px}.side-item:first-of-type{margin-top:8px}.side-item.current{color:var(--blue);background:#e1eaff;font-weight:700;border-right:3px solid var(--brand)}.side-sub{padding:7px 12px 9px 31px;font-size:12px;color:var(--blue);background:#eaf0ff}
+.workspace{min-width:0}.worktabs{height:37px;display:flex;align-items:end;padding:0 16px;background:white;border-bottom:1px solid var(--line);color:#667388}.worktabs span{height:100%;display:grid;place-items:center;padding:0 13px}.worktabs .active{border-bottom:2px solid var(--blue);color:var(--blue);font-weight:650;background:#f5f8ff}
+main{padding:16px 18px 22px;max-width:1740px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px}.page-head h1{font-size:22px;line-height:1.3;margin:0 0 5px;letter-spacing:.1px}.page-head p{margin:0;color:var(--muted);font-size:12px}.page-tools{display:flex;align-items:center;gap:10px;white-space:nowrap}.sample{color:#865514;background:#fff7e5;border:1px solid #fae2b4;border-radius:3px;padding:3px 8px;font-size:12px}
+.panel{background:white;border:1px solid var(--line);border-radius:5px;box-shadow:var(--shadow);min-width:0}.tabbar{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;overflow:auto}.tabbar button{flex:none;background:transparent;border:0;border-bottom:2px solid transparent;padding:10px 13px 9px;color:#536175;white-space:nowrap}.tabbar button[aria-selected=true]{color:var(--blue);font-weight:700;border-color:var(--brand)}
+form{display:flex;align-items:end;column-gap:14px;row-gap:11px;flex-wrap:wrap;padding:12px 15px}.control{display:grid;gap:4px;white-space:nowrap;font-size:12px;color:#4f5e74}.input-group{display:flex;align-items:center;gap:6px}.sep{color:#778398}input,select{min-width:0;height:31px;border:1px solid #d6deeb;border-radius:3px;background:white;color:#253249;padding:0 8px}input[type=date],input[type=month],input[type=week]{width:137px}#yearValue{width:87px}#storeValue{max-width:132px}#categoryValue{max-width:155px}#productValue{width:214px}.actions{display:flex;gap:7px;margin-left:auto}.button{min-height:31px;padding:0 11px;background:#fff;border:1px solid #d4deef;border-radius:3px;color:#415473;white-space:nowrap}.button:hover{background:#f0f5ff}.button.primary{background:var(--brand);color:white;border-color:var(--brand);font-weight:600}.button.primary:hover{background:#3458c3}.button:disabled{cursor:default;color:#8090a3;background:#f7f9fc;border-color:#e8edf3}.filter-error{margin:0 15px 12px;color:#9c2c28}
+.result-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);margin:11px 1px 8px;gap:8px;font-size:12px}.result-head strong{color:#31415c;font-weight:650}.result-head .hint{color:#8a561d;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 12px}.card{display:block;text-align:left;padding:12px 13px;position:relative;min-width:0;border-top:2px solid transparent;color:var(--ink)}.card[aria-pressed=true]{border-top-color:var(--brand);background:#fcfdff}.card:hover{border-color:#a8bdf4}.card-name{display:flex;gap:5px;align-items:center;color:#536176;white-space:nowrap}.card-token{color:#718098;font-size:11px}.card-value{font-size:25px;font-weight:750;font-variant-numeric:tabular-nums;display:block;line-height:1.28;margin:4px 0 3px;color:#27354a}.card[aria-pressed=true] .card-value{color:var(--blue)}.card-sub{color:#64758f;font-size:12px}
+.analysis{display:grid;grid-template-columns:minmax(0,2.14fr) minmax(245px,1fr);gap:11px;margin-bottom:12px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;min-height:46px;border-bottom:1px solid #eef1f6}.panel-head h2{font-size:14px;line-height:1.35;margin:0;font-weight:700;border-left:3px solid var(--brand);padding-left:8px}.panel-head small{color:var(--muted);font-size:12px;font-weight:400}.head-actions{display:flex;gap:7px;align-items:center}.switch{display:flex;border:1px solid #d8e2f3;border-radius:4px;overflow:hidden}.switch button{background:white;color:#526581;min-width:40px;border:0;padding:3px 8px}.switch button+button{border-left:1px solid #d8e2f3}.switch button[aria-pressed=true]{background:#e9f0ff;color:var(--blue);font-weight:650}.chart{position:relative;margin:6px 10px 3px;height:171px}.chart canvas{width:100%;height:100%;display:block}.chart-tip{pointer-events:none;position:absolute;min-width:120px;background:#233352;color:white;padding:6px 9px;border-radius:4px;font-size:12px;white-space:nowrap;z-index:2}
+.steps{padding:10px 15px 12px}.step{margin-bottom:11px}.step:last-child{margin-bottom:0}.step-label{display:flex;justify-content:space-between;gap:5px;margin-bottom:4px;font-size:12px}.step-label b{font-variant-numeric:tabular-nums}.step-label span{color:#4d607e}.track{height:6px;background:#edf1f8;border-radius:2px;overflow:hidden}.fill{height:100%;background:#7595ec;border-radius:2px}.step:first-child .fill{background:#acc0f5}.step:nth-child(3) .fill{background:#456ed6}
+.table-panel{overflow:hidden}.table-scroll{overflow:auto;max-height:515px;min-height:90px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.table-scroll table.wide{min-width:max-content}thead{position:sticky;top:0;z-index:3}th{background:#f3f6fb;color:#43536d;text-align:left;font-weight:650;vertical-align:middle}td,th{padding:8px 11px;border-right:1px solid #edf0f5;border-bottom:1px solid #e9edf4}th.num,td.num{text-align:right}td{background:#fff}tr:nth-child(even) td{background:#fafbfd}tr:hover td{background:#f1f6ff}td:first-child,th:first-child{position:sticky;left:0;z-index:1;border-right:1px solid #e4e9f3}th:first-child{z-index:4}.sort{display:inline-flex;flex-direction:column;align-items:inherit;text-align:inherit;background:none;border:0;color:inherit;font-weight:inherit;padding:0;white-space:nowrap;position:relative}.sort:hover{color:var(--blue)}.sort .unit{font-size:11px;color:#65758b}.sort .order{margin-left:4px;color:#778eb3;font-size:10px}.sort.active .order{color:var(--blue)}.split{color:#74849a}.na{color:#7a879a}.row-open{border:0;background:none;color:var(--blue);padding:0;font:inherit;text-decoration:none}.row-open:hover{text-decoration:underline}.empty{text-align:center!important;padding:32px 15px;color:#5d6e86}.pagination{padding:9px 13px;display:flex;align-items:center;justify-content:end;gap:7px;color:var(--muted);font-size:12px}.pagination .button,.pagination select{min-height:27px;height:27px;padding:0 7px}
+dialog{width:min(650px,calc(100% - 26px));max-height:85vh;overflow:auto;border:1px solid #d6e0f1;border-radius:6px;padding:0;color:var(--ink);box-shadow:0 12px 44px #1833613d}dialog::backdrop{background:#1d2c4c40}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.dialog-head h2{margin:0;font-size:16px}.dialog-body{padding:13px 16px 16px}.dialog-body dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 12px;margin:0}.dialog-body dt{font-weight:700}.dialog-body dd{margin:0;color:#43536b}.dialog-actions{margin:14px 0 0;display:flex;gap:7px;justify-content:end}.note{padding:9px 11px;background:#f4f7fd;color:#536783;border-radius:4px;margin:13px 0 0}
+@media(max-width:1080px){.shell{grid-template-columns:125px minmax(0,1fr)}.card{padding:10px}.card-value{font-size:22px}.analysis{grid-template-columns:minmax(0,1.65fr) minmax(224px,1fr)}.card-name{font-size:12px}}
+@media(max-width:800px){.shell{display:block}.side{display:none}main{padding:12px}.top{padding:0 12px}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.analysis{grid-template-columns:1fr}.card-name{white-space:normal}.result-head{align-items:flex-start}}
+@media(max-width:480px){.top-system,.top-divider{display:none}.page-head{align-items:start}.page-head h1{font-size:18px}.page-tools{gap:4px}.sample{padding:2px 4px}.page-tools .button{padding:0 5px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.chart{height:158px}#dateMode{flex:none}#customDate input{width:111px}#dateMode-wrap{flex-wrap:wrap}.result-head{flex-wrap:wrap}.result-head .hint{text-align:left}.panel-head small{display:none}.dialog-body dl{grid-template-columns:1fr;gap:4px}.dialog-body dd+dt{margin-top:5px}}
+</style>
+</head>
+<body>
+<header class="top"><span class="brand">新零帮</span><span class="top-divider"></span><span class="top-system">ERP连锁管理</span><span class="top-user">演示组织</span></header>
+<div class="shell">
+  <aside class="side" aria-label="ERP 菜单示意">
+    <div class="side-title">ERP连锁管理</div>
+    <div class="side-item current">看板</div>
+    <div class="side-sub" aria-current="page">门店订单埋点看板</div>
+    <div class="side-item">档案</div><div class="side-item">配送</div><div class="side-item">采购</div><div class="side-item">库存</div><div class="side-item">数据</div>
+  </aside>
+  <div class="workspace">
+    <div class="worktabs" aria-label="工作页签"><span>首页</span><span class="active">门店订单埋点看板</span></div>
+    <main>
+      <div class="page-head">
+        <div><h1>门店订单埋点看板</h1><p>查看商城访问、选品与下单表现</p></div>
+        <div class="page-tools"><span class="sample">示例数据</span><button class="button" id="openDefinitions">指标口径</button></div>
+      </div>
+      <section class="panel" aria-label="分析视图和查询条件">
+        <div id="tabs" class="tabbar" role="tablist" aria-label="分析视图"></div>
+        <form id="filters">
+          <div class="control"><label for="dateMode">时间范围</label><div class="input-group" id="dateMode-wrap">
+            <select id="dateMode"><option value="custom">自定义</option><option value="year">年</option><option value="month">月</option><option value="week">周</option></select>
+            <div id="customDate" class="input-group"><input id="dateStart" type="date" aria-label="开始日期"><span class="sep">至</span><input id="dateEnd" type="date" aria-label="结束日期"></div>
+            <select id="yearValue" aria-label="查询年份" hidden><option value="2026">2026 年</option><option value="2025">2025 年</option></select>
+            <input id="monthValue" type="month" aria-label="查询月份" hidden><input id="weekValue" type="week" aria-label="查询周" hidden>
+          </div></div>
+          <div class="control"><label for="storeLevel">应用门店</label><div class="input-group">
+            <select id="storeLevel"><option value="all">汇总</option><option value="company">子司</option><option value="warehouse">仓</option><option value="group">仓组</option><option value="store">店</option></select>
+            <select id="storeValue" aria-label="选择应用门店范围" hidden></select>
+          </div></div>
+          <div id="viewFilters" class="input-group" style="gap:12px;flex-wrap:wrap"></div>
+          <div class="actions"><button class="button" type="button" id="reset">重置</button><button class="button primary" type="submit">查询</button></div>
+        </form>
+        <p class="filter-error" id="filterError" role="alert" hidden></p>
+      </section>
+      <section id="results" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="result-head" aria-live="polite"><div id="querySummary"></div><div class="hint" id="queryHint"></div></div>
+        <div id="overall">
+          <div id="cards" class="cards" aria-label="关键指标"></div>
+          <div class="analysis">
+            <section class="panel">
+              <header class="panel-head"><h2>指标趋势 <small id="chartMetric"></small></h2><div class="switch" aria-label="趋势统计单位" id="chartMode"><button type="button" data-unit="pv" aria-pressed="true">PV</button><button type="button" data-unit="uv" aria-pressed="false">UV</button></div></header>
+              <div class="chart"><canvas id="trend" role="img" aria-label="指标趋势，详细数值见下方时间明细"></canvas><div class="chart-tip" id="chartTip" hidden></div></div>
+            </section>
+            <section class="panel"><header class="panel-head"><h2>商品曝光与转化</h2><small>按 PV 统计</small></header><div class="steps" id="steps"></div></section>
+          </div>
+        </div>
+        <section class="panel table-panel">
+          <header class="panel-head"><h2 id="tableTitle">时间明细</h2><small>点击列名排序</small></header>
+          <div id="tableScroll" class="table-scroll" tabindex="0" aria-label="数据表，可横向滚动"><table id="reportTable"><thead></thead><tbody></tbody></table></div>
+          <div class="pagination"><span id="rowCount"></span><button class="button" type="button" id="previous">上一页</button><span id="pageNo"></span><button class="button" type="button" id="next">下一页</button><select id="pageSize" aria-label="每页条数"><option value="10">10 条/页</option><option value="20">20 条/页</option><option value="50">50 条/页</option></select></div>
+        </section>
+      </section>
+    </main>
+  </div>
+</div>
+<dialog id="details"><header class="dialog-head"><h2 id="dialogTitle">指标口径</h2><button class="button" type="button" id="closeDetails">关闭</button></header><div class="dialog-body" id="dialogBody"></div></dialog>
+<script>
+'use strict';
+const select = id => document.getElementById(id);
+const views = {
+  overview:{label:'整体表现',title:'时间明细'},
+  category:{label:'分类表现',title:'分类明细'},
+  position:{label:'行数表现',title:'分类行数明细'},
+  search:{label:'搜索',title:'搜索方式明细'},
+  product:{label:'商品明细',title:'商品明细'},
+  user:{label:'用户',title:'用户停留明细'}
+};
+const sourceLabels={category:'分类',keyword:'搜索关键词',scan:'扫码',cart:'采购车'};
+const shops=[
+  {store:'中心路示例店',company:'示例子司 A',warehouse:'示例一号仓',group:'示例仓组 A'},
+  {store:'河滨路示例店',company:'示例子司 A',warehouse:'示例一号仓',group:'示例仓组 A'},
+  {store:'松林路示例店',company:'示例子司 B',warehouse:'示例二号仓',group:'示例仓组 A'},
+  {store:'星湖路示例店',company:'示例子司 B',warehouse:'示例二号仓',group:'示例仓组 B'}
+];
+const taxonomies=[
+  {id:'a11',path:['活动专区','新品上市','当周新品'],depth:3},
+  {id:'a12',path:['活动专区','新品上市','近期新品'],depth:3},
+  {id:'a2',path:['活动专区','应季推荐'],depth:2},
+  {id:'b11',path:['食品饮料','饮料冲调','茶饮'],depth:3},
+  {id:'b2',path:['食品饮料','休闲食品'],depth:2},
+  {id:'c1',path:['日用百货','居家清洁'],depth:2}
+];
+const items=[
+  ['演示桂花乌龙茶','新品','示例商户甲',0],
+  ['演示冷萃茉莉茶','新品','示例商户甲',0],
+  ['演示果味汽水','新品','示例商户乙',1],
+  ['演示燕麦饼干','必卖','示例商户乙',1],
+  ['演示冬日糖果','必卖','示例商户甲',2],
+  ['演示南瓜脆片','拆零','示例商户乙',2],
+  ['演示红茶饮料','必卖','示例商户乙',3],
+  ['演示柠檬茶饮料','拆零','示例商户甲',3],
+  ['演示原味薯片','必卖','示例商户甲',4],
+  ['演示苏打饼干','拆零','示例商户乙',4],
+  ['演示多用途湿巾','必卖','示例商户乙',5],
+  ['演示清洁海绵','拆零','示例商户甲',5]
+].map(([name,tag,merchant,taxonomy],index)=>({id:'DEMO-'+String(index+1).padStart(3,'0'),name,tag,merchant,taxonomy:taxonomies[taxonomy]}));
+const statNames={page:'页面曝光',entry:'入口曝光',entryClick:'入口点击',impression:'商品曝光',click:'商品详情点击',cart:'商品加购',order:'商品下单成功'};
+const overallMetrics=['page','impression','click','cart','order'];
+const dayInMs=86400000;
+const lastDay='2026-12-02';
+const sampleStart='2026-10-01';
+const localDate=value=>new Date(value+'T00:00:00Z');
+const iso=date=>date.toISOString().slice(0,10);
+const shift=(value,days)=>iso(new Date(localDate(value).getTime()+days*dayInMs));
+const monday=value=>shift(value,-((localDate(value).getUTCDay()+6)%7));
+const weekOne=year=>monday(year+'-01-04');
+const weekStart=value=>shift(weekOne(value.slice(0,4)),(Number(value.slice(6))-1)*7);
+const monthEnd=value=>iso(new Date(Date.UTC(Number(value.slice(0,4)),Number(value.slice(5,7)),0)));
+const fmt=new Intl.NumberFormat('zh-CN');
+const num=value=>value==null?'—':fmt.format(value);
+const pct=value=>value==null?'—':(value*100).toFixed(1)+'%';
+const escape=value=>String(value??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[s]);
+function duration(seconds){
+  if(seconds==null) return '—';
+  const total=Math.round(seconds);
+  const hours=Math.floor(total/3600);
+  const minutes=Math.floor(total%3600/60);
+  return (hours?hours+' 小时 ':'')+(minutes?minutes+' 分 ':'')+total%60+' 秒';
+}
+let randomSeed=475109;
+function random(max){
+  randomSeed=(Math.imul(randomSeed,1664525)+1013904223)>>>0;
+  return Math.floor(randomSeed/4294967296*max);
+}
+function sample(){
+  const events=[];
+  for(let day=sampleStart;day<=lastDay;day=shift(day,1)){
+    shops.forEach((shop,shopIndex)=>{
+      const activity=day==='2026-11-29'?8:0;
+      for(let person=1;person<=24;person++){
+        if(random(100)>64+activity-shopIndex*2) continue;
+        const user='U'+String(shopIndex+1)+String(person).padStart(3,'0');
+        const role=person%4===0?'店长':'店员';
+        const pageVisits=new Map();
+        const visits=2+random(4);
+        for(let visit=0;visit<visits;visit++){
+          const channel=random(100);
+          const source=channel<57?'category':channel<82?'keyword':channel<94?'scan':'cart';
+          const product=items[random(items.length)];
+          const page=source==='category'?source+'|'+product.taxonomy.id:source;
+          if(!pageVisits.has(page)) pageVisits.set(page,20+random(440));
+          const session=day+'|'+user+'|'+page;
+          const seconds=pageVisits.get(page);
+          const count=1+random(5);
+          const click=random(100)<48?1+random(2):0;
+          const added=random(100)<(click?48:16)?1+random(2):0;
+          const placed=added&&random(100)<43?1:0;
+          events.push({day,shop,user,role,session,source,product,seconds,row:1+random(5),
+            entryClick:random(100)<70,impression:count,click,cart:added,order:placed});
+        }
+      }
+    });
+  }
+  return events;
+}
+const events=sample();
+const state={view:'overview',query:null,sortKey:'time',descending:false,page:1,pageSize:10,metric:'impression',unit:'pv',rows:[],trendRows:[]};
+
+function commonOptions(values){
+  return values.map(([value,label])=>'<option value="'+escape(value)+'">'+escape(label)+'</option>').join('');
+}
+function renderTabs(){
+  select('tabs').innerHTML=Object.entries(views).map(([key,view])=>
+    '<button type="button" id="tab-'+key+'" role="tab" aria-controls="results" aria-selected="'+(key===state.view)+'" tabindex="'+(key===state.view?0:-1)+'" data-view="'+key+'">'+view.label+'</button>').join('');
+  select('results').setAttribute('aria-labelledby','tab-'+state.view);
+}
+function filterSelect(id,label,choices){
+  return '<div class="control"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+commonOptions(choices)+'</select></div>';
+}
+function renderViewFilters(){
+  const categoryTree=new Map([['all','汇总']]);
+  taxonomies.forEach(({path})=>{
+    const count=state.view==='category'||state.view==='position'?1:path.length;
+    for(let length=1;length<=count;length++){
+      const parts=path.slice(0,length);
+      categoryTree.set(parts.join('|'),parts.join(' / '));
+    }
+  });
+  const categories=filterSelect('categoryValue',state.view==='product'?'分类':'一级分类',[...categoryTree]);
+  const sources=filterSelect('sourceValue',state.view==='search'?'搜索方式':state.view==='product'?'曝光来源':'页面来源',[
+    ['all','汇总'],...(state.view==='search'?[]:[['category','分类']]),['keyword','搜索关键词'],['scan','扫码'],
+    ...(state.view==='user'?[['cart','采购车']]:[])
+  ]);
+  const productSearch='<div class="control"><label for="productValue">商品信息</label><input type="search" id="productValue" placeholder="商品 ID / 商品名称 / 商户名称"></div>';
+  const tag=filterSelect('tagValue','商品标签',[['all','汇总'],['新品','新品'],['必卖','必卖'],['拆零','拆零']]);
+  const controls={overview:'',category:categories,position:categories,search:sources,product:sources+categories+tag+productSearch,user:sources};
+  select('viewFilters').innerHTML=controls[state.view];
+}
+function syncDate(){
+  const mode=select('dateMode').value;
+  for(const [key,id] of Object.entries({custom:'customDate',year:'yearValue',month:'monthValue',week:'weekValue'})){
+    select(id).hidden=key!==mode;
+  }
+}
+function syncScope(){
+  const level=select('storeLevel').value;
+  const values=level==='all'?[]:[...new Set(shops.map(shop=>shop[level]))];
+  select('storeValue').hidden=!values.length;
+  select('storeValue').innerHTML=commonOptions(values.map(value=>[value,value]));
+}
+function reset(){
+  select('dateMode').value='custom';
+  select('dateStart').value='2026-11-26';
+  select('dateEnd').value=lastDay;
+  select('yearValue').value='2026';
+  select('monthValue').value='2026-11';
+  select('weekValue').value='2026-W48';
+  select('storeLevel').value='all';
+  select('pageSize').value='10';
+  state.pageSize=10;
+  state.metric='impression';
+  state.unit='pv';
+  syncDate();
+  syncScope();
+  renderViewFilters();
+  runQuery();
+}
+function readQuery(){
+  const mode=select('dateMode').value;
+  const year=select('yearValue').value;
+  const month=select('monthValue').value;
+  const week=select('weekValue').value;
+  if((mode==='month'&&!month)||(mode==='week'&&!week)) throw Error('请选择查询时间。');
+  const bounds={
+    custom:[select('dateStart').value,select('dateEnd').value],
+    year:[year+'-01-01',year+'-12-31'],
+    month:month?[month+'-01',monthEnd(month)]:[],
+    week:week?[weekStart(week),shift(weekStart(week),6)]:[]
+  };
+  const [start,end]=bounds[mode];
+  if(!start||!end) throw Error('请选择开始日期和结束日期。');
+  if(start>end) throw Error('结束日期须大于或等于开始日期。');
+  return {mode,start,end,scope:select('storeLevel').value,shop:select('storeValue').value,
+    category:select('categoryValue')?.value??'all',source:select('sourceValue')?.value??'all',
+    tag:select('tagValue')?.value??'all',product:select('productValue')?.value.trim().toLowerCase()??''};
+}
+function timeBucket(day,query){
+  if(query.mode==='year') return day.slice(0,7);
+  if(query.mode==='month') return [query.start>monday(day)?query.start:monday(day),query.end<shift(monday(day),6)?query.end:shift(monday(day),6)].join(' ～ ');
+  return day;
+}
+function matches(event,query){
+  if(event.day<query.start||event.day>query.end) return false;
+  if(query.scope!=='all'&&event.shop[query.scope]!==query.shop) return false;
+  if(state.view!=='search'&&query.source!=='all'&&event.source!==query.source) return false;
+  const category=event.product.taxonomy.path.join('|');
+  if(query.category!=='all'&&category!==query.category&&!category.startsWith(query.category+'|')) return false;
+  if(query.tag!=='all'&&event.product.tag!==query.tag) return false;
+  return !query.product||[event.product.id,event.product.name,event.product.merchant].some(text=>text.toLowerCase().includes(query.product));
+}
+function groupRows(selected,query){
+  const grouped=new Map();
+  function add(identity,event,time){
+    const key=JSON.stringify([time,...Object.values(identity)]);
+    if(!grouped.has(key)) grouped.set(key,{time,...identity,events:[]});
+    grouped.get(key).events.push(event);
+  }
+  for(const event of selected){
+    const time=timeBucket(event.day,query);
+    const [first,second,third]=event.product.taxonomy.path;
+    switch(state.view){
+      case 'overview': add({},event,time);break;
+      case 'category':
+        if(query.category==='all') add({first:'汇总',second:'',third:'',categoryDepth:0},event,time);
+        add({first,second:'',third:'',categoryDepth:1},event,time);
+        add({first,second,third:'',categoryDepth:2},event,time);
+        if(third) add({first,second,third,categoryDepth:3},event,time);
+        break;
+      case 'position':{
+        const row=event.row;
+        add({first,second,third:'',row},event,time);
+        if(third) add({first,second,third,row},event,time);
+        break;
+      }
+      case 'search':
+        if(event.source!=='keyword'&&event.source!=='scan') break;
+        add({channel:'汇总'},event,time);
+        if(query.source==='all'||query.source===event.source) add({channel:sourceLabels[event.source]},event,time);
+        break;
+      case 'product':add({sku:event.product.id,productName:event.product.name},event,time);break;
+      case 'user':add({user:event.user,role:event.role},event,time);break;
+    }
+  }
+  return [...grouped.values()].map(({events:group,...identity})=>({...identity,...aggregate(group)}));
+}
+function eligible(query){
+  return events.filter(event=>{
+    if((state.view==='category'||state.view==='position')&&event.source!=='category') return false;
+    if(state.view==='search'&&event.source!=='keyword'&&event.source!=='scan') return false;
+    if(state.view==='product'&&event.source==='cart') return false;
+    return matches(event,query);
+  });
+}
+function aggregate(list){
+  const metrics=Object.fromEntries(Object.keys(statNames).map(name=>[name,{pv:0,users:new Set()}]));
+  const sessions=new Map();
+  const entries=new Set();
+  const clickedEntries=new Set();
+  for(const e of list){
+    if(!sessions.has(e.session)){
+      sessions.set(e.session,e.seconds);
+      metrics.page.users.add(e.user);
+    }
+    const entry=e.session;
+    if(!entries.has(entry)){
+      entries.add(entry);
+      metrics.entry.users.add(e.user);
+    }
+    if(e.entryClick&&!clickedEntries.has(entry)){
+      clickedEntries.add(entry);
+      metrics.entryClick.users.add(e.user);
+    }
+    for(const key of ['impression','click','cart','order']){
+      if(!e[key]) continue;
+      metrics[key].pv+=e[key];
+      metrics[key].users.add(e.user);
+    }
+  }
+  metrics.page.pv=sessions.size;
+  metrics.entry.pv=entries.size;
+  metrics.entryClick.pv=clickedEntries.size;
+  const seconds=[...sessions.values()].reduce((sum,value)=>sum+value,0);
+  const impression=metrics.impression.pv;
+  return {...Object.fromEntries(Object.entries(metrics).flatMap(([key,val])=>[[key+'PV',val.pv],[key+'UV',val.users.size]])),
+    seconds,average:metrics.page.users.size?seconds/metrics.page.users.size:null,
+    addRate:impression?metrics.cart.pv/impression:null,orderRate:impression?metrics.order.pv/impression:null};
+}
+function counter(id,label,paired=false){
+  if(paired) return [{id:id+'Pair',sortId:id+'PV',label,unit:'PV / UV',type:'pair'}];
+  return ['PV','UV'].map(unit=>({id:id+unit,label,unit,type:'number'}));
+}
+const timeCol={id:'time',label:'时间'};
+const choiceCols=[{id:'first',label:'一级分类'},{id:'second',label:'二级分类'},{id:'third',label:'三级分类'}];
+const secondsCol={id:'seconds',label:'停留时长',type:'duration'};
+const averageCol={id:'average',label:'人均停留时长',type:'duration'};
+const rates=[{id:'addRate',label:'商品加购转化率',type:'percent'},{id:'orderRate',label:'商品下单成功转化率',type:'percent'}];
+const itemColumns=['impression','click','cart','order'].flatMap(id=>counter(id,statNames[id]));
+const entryColumns=['entry','entryClick'].flatMap(id=>counter(id,statNames[id]));
+const columns={
+  overview:[timeCol,...counter('page',statNames.page),...itemColumns,secondsCol,...rates,averageCol],
+  category:[timeCol,...choiceCols,...entryColumns,...itemColumns,secondsCol,...rates,averageCol],
+  position:[timeCol,...choiceCols,{id:'row',label:'行数',type:'number'},...counter('impression','行数曝光'),...counter('click','行数点击'),...counter('cart','行数加购'),...counter('order',statNames.order),...rates,averageCol],
+  search:[timeCol,{id:'channel',label:'搜索方式'},...entryColumns,...itemColumns,secondsCol],
+  product:[timeCol,{id:'sku',label:'商品ID'},{id:'productName',label:'商品名称'},...['impression','click','cart','order'].flatMap(id=>counter(id,statNames[id],true)),...rates],
+  user:[timeCol,{id:'user',label:'用户ID'},{id:'role',label:'用户角色'},{...secondsCol,label:'页面停留时长'},averageCol]
+};
+const collator=new Intl.Collator('zh-CN',{numeric:true});
+function compare(left,right){
+  if(typeof left==='number'&&typeof right==='number') return left-right;
+  return collator.compare(left??'',right??'');
+}
+function defaultOrder(a,b){
+  const byTime=compare(a.time,b.time);
+  if(byTime) return byTime;
+  if(state.view==='search'){
+    const channels=['汇总','搜索关键词','扫码'];
+    return channels.indexOf(a.channel)-channels.indexOf(b.channel);
+  }
+  if(state.view==='category'||state.view==='position'){
+    return compare(a.first==='汇总'?'':a.first,b.first==='汇总'?'':b.first)||
+      compare(a.second,b.second)||compare(a.third,b.third)||compare(a.row,b.row);
+  }
+  return compare(a.sku??a.user,b.sku??b.user);
+}
+function blockedUV(query){
+  return state.view==='category'&&query.mode==='custom'&&query.start!==query.end;
+}
+function formatCell(row,col){
+  if(col.type==='pair'){
+    const key=col.id.slice(0,-4);
+    return num(row[key+'PV'])+' <span class="split">/</span> '+num(row[key+'UV']);
+  }
+  if(col.type==='percent') return pct(row[col.id]);
+  if(col.type==='duration'){
+    if(col.id==='average'&&blockedUV(state.query)) return '<span class="na">—</span>';
+    return duration(row[col.id]);
+  }
+  if(col.type==='number'){
+    if(col.unit==='UV'&&blockedUV(state.query)) return '<span class="na">—</span>';
+    return num(row[col.id]);
+  }
+  if(state.view==='category'&&col.id==='first'&&row.categoryDepth===1){
+    return '<button class="row-open" type="button" data-category="'+escape(row.first)+'" title="查看该一级分类下的商品行数">'+escape(row.first)+'</button>';
+  }
+  if(state.view==='product'&&col.id==='sku'){
+    return '<button class="row-open" type="button" data-sku="'+escape(row.sku)+'" data-time="'+escape(row.time)+'">'+escape(row.sku)+'</button>';
+  }
+  return row[col.id]?escape(row[col.id]):'<span class="na">—</span>';
+}
+function renderTable(){
+  const cols=columns[state.view];
+  const sorted=[...state.rows].sort((a,b)=>{
+    const value=compare(a[state.sortKey],b[state.sortKey]);
+    return (state.descending?-value:value)||defaultOrder(a,b);
+  });
+  const pages=Math.max(1,Math.ceil(sorted.length/state.pageSize));
+  state.page=Math.min(state.page,pages);
+  const pageRows=sorted.slice((state.page-1)*state.pageSize,state.page*state.pageSize);
+  const table=select('reportTable');
+  table.classList.toggle('wide',cols.length>10);
+  table.tHead.innerHTML='<tr>'+cols.map(c=>{
+    const key=c.sortId??c.id;
+    const active=state.sortKey===key;
+    const unavailable=(c.unit==='UV'||c.id==='average')&&blockedUV(state.query);
+    const heading='<span>'+c.label+(unavailable?'':(' <span class="order">'+(active?(state.descending?'▼':'▲'):'↕')+'</span>'))+'</span>'+(c.unit?'<span class="unit">'+c.unit+'</span>':'');
+    const content=unavailable?'<span class="sort">'+heading+'</span>':'<button type="button" class="sort'+(active?' active':'')+'" data-sort="'+key+'">'+heading+'</button>';
+    return '<th scope="col"'+(c.type?' class="num"':'')+(active?' aria-sort="'+(state.descending?'descending':'ascending')+'"':'')+'>'+content+'</th>';
+  }).join('')+'</tr>';
+  table.tBodies[0].innerHTML=pageRows.length?pageRows.map(row=>'<tr>'+cols.map(col=>
+    '<td'+(col.type?' class="num"':'')+'>'+formatCell(row,col)+'</td>').join('')+'</tr>').join(''):
+    '<tr><td class="empty" colspan="'+cols.length+'">暂无符合条件的示例数据，请调整时间或筛选条件</td></tr>';
+  select('tableTitle').textContent=views[state.view].title;
+  select('rowCount').textContent='共 '+num(sorted.length)+' 条';
+  select('pageNo').textContent=state.page+' / '+pages;
+  select('previous').disabled=state.page<=1;
+  select('next').disabled=state.page>=pages;
+}
+function renderOverview(){
+  const basis=state.totals;
+  select('cards').innerHTML=overallMetrics.map(key=>{
+    const pv=num(basis?.[key+'PV']);
+    const uv=num(basis?.[key+'UV']);
+    return '<button type="button" class="panel card" aria-pressed="'+(key===state.metric)+'" data-metric="'+key+'" title="查看'+statNames[key]+'趋势">'+
+      '<span class="card-name">'+statNames[key]+' <span class="card-token">PV</span></span><span class="card-value">'+pv+'</span><span class="card-sub">UV '+uv+'</span></button>';
+  }).join('');
+  select('steps').innerHTML=[['商品曝光',basis?.impressionPV,basis?.impressionPV?1:null],['商品加购',basis?.cartPV,basis?.addRate],['商品下单成功',basis?.orderPV,basis?.orderRate]].map(([label,value,rate],i)=>
+    '<div class="step"><div class="step-label"><span>'+label+'</span><b>'+num(value)+(i?' · '+pct(rate):'')+'</b></div>'+
+    '<div class="track" aria-hidden="true"><div class="fill" style="width:'+Math.min(100,(rate??0)*100)+'%"></div></div></div>').join('');
+  select('chartMetric').textContent='· '+statNames[state.metric];
+  select('chartMode').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.unit===state.unit)));
+  drawChart();
+}
+let chartPoints=[];
+function drawChart(){
+  const canvas=select('trend');
+  const width=canvas.clientWidth;
+  const height=canvas.clientHeight;
+  if(!width||!height||state.view!=='overview') return;
+  const ctx=canvas.getContext('2d');
+  const scale=window.devicePixelRatio||1;
+  canvas.width=Math.round(width*scale);
+  canvas.height=Math.round(height*scale);
+  ctx.scale(scale,scale);
+  select('chartTip').hidden=true;
+  const points=state.trendRows;
+  chartPoints=[];
+  if(!points.length){
+    ctx.fillStyle='#65758b';
+    ctx.textAlign='center';
+    ctx.font='13px sans-serif';
+    ctx.fillText('暂无趋势数据',width/2,height/2);
+    return;
+  }
+  const property=state.metric+state.unit.toUpperCase();
+  const values=points.map(point=>point[property]);
+  const peak=Math.max(...values,1);
+  const raw=peak/3;
+  const magnitude=10**Math.floor(Math.log10(raw));
+  const tick=Math.max(1,Math.ceil(raw/magnitude)*magnitude);
+  const top=14;
+  const bottom=height-25;
+  const left=58;
+  const right=width-17;
+  const max=tick*3;
+  const x=index=>values.length===1?(left+right)/2:left+(right-left)*(index/(values.length-1));
+  const y=value=>bottom-(bottom-top)*(value/max);
+  ctx.font='11px system-ui,sans-serif';
+  ctx.lineWidth=1;
+  ctx.textBaseline='middle';
+  for(let index=0;index<=3;index++){
+    const level=index*tick;
+    ctx.strokeStyle=index===0?'#d6dfef':'#eaf0f9';
+    ctx.beginPath();ctx.moveTo(left,y(level));ctx.lineTo(right,y(level));ctx.stroke();
+    ctx.fillStyle='#66778f';ctx.textAlign='right';ctx.fillText(num(level),left-8,y(level));
+  }
+  const labelEvery=Math.max(1,Math.ceil(values.length/Math.max(2,Math.floor((right-left)/82))));
+  points.forEach((entry,index)=>{
+    if(index%labelEvery!==0) return;
+    const text=entry.time.length===7?entry.time:entry.time.slice(5,10).replace('-','/');
+    ctx.fillStyle='#66778f';ctx.textAlign=index===0&&values.length>1?'left':'center';
+    ctx.fillText(text,x(index),height-10);
+  });
+  chartPoints=points.map((point,index)=>({x:x(index),y:y(values[index]),time:point.time,value:values[index]}));
+  if(chartPoints.length>1){
+    const wash=ctx.createLinearGradient(0,top,0,bottom);
+    wash.addColorStop(0,'#e0eaff');
+    wash.addColorStop(1,'#f8fbff');
+    ctx.beginPath();
+    ctx.moveTo(chartPoints[0].x,bottom);
+    chartPoints.forEach(point=>ctx.lineTo(point.x,point.y));
+    ctx.lineTo(chartPoints.at(-1).x,bottom);
+    ctx.closePath();
+    ctx.fillStyle=wash;ctx.fill();
+    ctx.beginPath();
+    chartPoints.forEach((point,index)=>index?ctx.lineTo(point.x,point.y):ctx.moveTo(point.x,point.y));
+    ctx.lineJoin='round';ctx.lineWidth=2;ctx.strokeStyle='#4671db';ctx.stroke();
+  }
+  if(chartPoints.length<=15){
+    for(const point of chartPoints){
+      ctx.beginPath();ctx.arc(point.x,point.y,3,0,2*Math.PI);
+      ctx.fillStyle='white';ctx.fill();ctx.strokeStyle='#4671db';ctx.stroke();
+    }
+  }
+}
+function runQuery(){
+  let query;
+  try{query=readQuery();}catch(error){
+    select('filterError').textContent=error.message;
+    select('filterError').hidden=false;
+    return false;
+  }
+  select('filterError').hidden=true;
+  state.query=query;
+  state.commonInputs=Object.fromEntries(['dateMode','dateStart','dateEnd','yearValue','monthValue','weekValue','storeLevel','storeValue'].map(id=>[id,select(id).value]));
+  const selected=eligible(query);
+  state.rows=groupRows(selected,query);
+  state.totals=selected.length?aggregate(selected):null;
+  state.trendRows=state.view==='overview'?[...state.rows].sort(defaultOrder):[];
+  state.page=1;
+  state.sortKey='time';
+  state.descending=false;
+  const selections=[query.shop||'汇总',sourceLabels[query.source],query.category==='all'?'':query.category.replaceAll('|',' / '),query.tag==='all'?'':query.tag].filter(Boolean);
+  select('querySummary').innerHTML='<strong>'+escape(query.start)+' 至 '+escape(query.end)+'</strong> · '+selections.map(escape).join(' · ');
+  select('queryHint').textContent=blockedUV(query)?'自定义跨日 UV 口径待核对，此处以 — 展示':
+    (state.view==='position'?'行数指分类内商品的展示位置':'');
+  select('overall').hidden=state.view!=='overview';
+  if(state.view==='overview') renderOverview();
+  renderTable();
+  select('tableScroll').scrollTo(0,0);
+  return true;
+}
+function switchView(view,category){
+  if(view===state.view) return;
+  state.view=view;
+  if(state.commonInputs){
+    for(const id of ['dateMode','dateStart','dateEnd','yearValue','monthValue','weekValue','storeLevel']) select(id).value=state.commonInputs[id];
+    syncDate();
+    syncScope();
+    select('storeValue').value=state.commonInputs.storeValue;
+  }
+  renderTabs();
+  renderViewFilters();
+  if(category) select('categoryValue').value=category;
+  runQuery();
+}
+const sharedTerms=[
+  ['PV / UV','PV 为动作次数，UV 为同一统计范围内触发该动作的去重用户数。汇总 UV 按用户重新去重。'],
+  ['时间','自定义和按周查询展示自然日，按月查询展示自然周，按年查询展示自然月。月内首尾周按查询范围截取。'],
+  ['转化率','商品加购或下单成功 PV ÷ 商品曝光 PV。分母为 0 时显示 —。'],
+  ['下单成功','演示使用模拟成功记录。正式统计需确定提交成功和审核成功的取舍，以及同一订单或商品的去重口径。'],
+  ['停留时长','示例按会话汇总并除以访问 UV 得到人均值。有效访问、会话切分和异常退出的计时口径需校准。']
+];
+const viewTerms={
+  category:[['分类入口','合并展示一列入口曝光 PV。可选一级分类，查看该分类各层级的数据。自定义跨日 UV 暂以 — 展示。']],
+  position:[['行数','只展示二级、三级分类的行位置。示例中的点击、加购和下单成功按演示商品位置关联。']],
+  search:[['搜索方式','选择某一种方式时，同时展示全部搜索方式汇总及所选方式。汇总 UV 对两种方式重新去重。']],
+  product:[['商品筛选','商品信息输入框可以匹配商品 ID、商品名称或演示商户名称。商品曝光来源使用演示归因。正式归因字段和路径需与前端核对。']],
+  user:[['用户粒度','每行对应一个统计时段内的单个用户。演示该行的人均停留按单用户计算，等于该行停留时长。']]
+};
+function showDialog(title,body){
+  select('dialogTitle').textContent=title;
+  select('dialogBody').innerHTML=body;
+  select('details').showModal();
+}
+function openDefinitions(){
+  const entries=[...sharedTerms,...(viewTerms[state.view]??[])];
+  showDialog('指标口径 · '+views[state.view].label,'<dl>'+entries.map(([term,value])=>'<dt>'+term+'</dt><dd>'+value+'</dd>').join('')+
+    '</dl><p class="note">示例数据日期为 2026-10-01 至 2026-12-02。组织、商品和用户均为模拟示例。</p>');
+}
+function openProduct(sku,time){
+  const row=state.rows.find(item=>item.sku===sku&&item.time===time);
+  if(!row) return;
+  const item=items.find(product=>product.id===sku);
+  const metrics=['impression','click','cart','order'].map(key=>
+    '<dt>'+statNames[key]+'</dt><dd>'+num(row[key+'PV'])+' PV / '+num(row[key+'UV'])+' UV</dd>').join('');
+  showDialog('商品指标 · '+row.productName,
+    '<dl><dt>商品ID</dt><dd>'+escape(sku)+'</dd><dt>时间</dt><dd>'+escape(time)+'</dd><dt>商品标签</dt><dd>'+escape(item.tag)+'</dd>'+metrics+'</dl>');
+}
+select('filters').addEventListener('submit',event=>{event.preventDefault();runQuery();});
+select('dateMode').addEventListener('change',syncDate);
+select('storeLevel').addEventListener('change',syncScope);
+select('reset').addEventListener('click',reset);
+select('tabs').addEventListener('click',event=>{
+  const view=event.target.closest('button[data-view]')?.dataset.view;
+  if(view){switchView(view);select('tab-'+view).focus();}
+});
+select('tabs').addEventListener('keydown',event=>{
+  const offset={ArrowLeft:-1,ArrowRight:1}[event.key];
+  if(!offset) return;
+  event.preventDefault();
+  const keys=Object.keys(views);
+  const index=(keys.indexOf(state.view)+offset+keys.length)%keys.length;
+  switchView(keys[index]);select('tab-'+keys[index]).focus();
+});
+select('cards').addEventListener('click',event=>{
+  const metric=event.target.closest('[data-metric]')?.dataset.metric;
+  if(metric){state.metric=metric;renderOverview();select('cards').querySelector('[data-metric="'+metric+'"]').focus();}
+});
+select('chartMode').addEventListener('click',event=>{
+  const unit=event.target.closest('button')?.dataset.unit;
+  if(unit){state.unit=unit;renderOverview();}
+});
+select('trend').addEventListener('pointermove',event=>{
+  if(!chartPoints.length) return;
+  const x=event.offsetX;
+  const point=chartPoints.reduce((near,item)=>Math.abs(item.x-x)<Math.abs(near.x-x)?item:near);
+  const tooltip=select('chartTip');
+  tooltip.textContent=point.time+' · '+num(point.value)+' '+state.unit.toUpperCase();
+  tooltip.hidden=false;
+  tooltip.style.left=Math.max(0,Math.min(point.x+9,select('trend').clientWidth-tooltip.offsetWidth))+'px';
+  tooltip.style.top=Math.max(1,point.y-31)+'px';
+});
+select('trend').addEventListener('pointerleave',()=>{select('chartTip').hidden=true;});
+select('reportTable').addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button) return;
+  if(button.dataset.sort){
+    state.descending=state.sortKey===button.dataset.sort?!state.descending:button.dataset.sort!=='time';
+    state.sortKey=button.dataset.sort;
+    state.page=1;renderTable();
+    select('reportTable').querySelector('[data-sort="'+state.sortKey+'"]').focus();
+  }
+  if(button.dataset.category){
+    switchView('position',button.dataset.category);
+    select('tab-position').focus();
+  }
+  if(button.dataset.sku) openProduct(button.dataset.sku,button.dataset.time);
+});
+select('previous').addEventListener('click',()=>{state.page--;renderTable();select('tableScroll').scrollTop=0;});
+select('next').addEventListener('click',()=>{state.page++;renderTable();select('tableScroll').scrollTop=0;});
+select('pageSize').addEventListener('change',event=>{state.pageSize=Number(event.target.value);state.page=1;renderTable();select('tableScroll').scrollTop=0;});
+select('openDefinitions').addEventListener('click',openDefinitions);
+select('closeDetails').addEventListener('click',()=>select('details').close());
+new ResizeObserver(drawChart).observe(select('trend'));
+renderTabs();
+reset();
+</script>
+</body>
+</html>
