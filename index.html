@@ -165,34 +165,52 @@ main { max-width: 1740px; margin: auto; padding: 19px 22px 25px; }
 .tabbar button[aria-selected=true] { color: var(--blue); background: #eaf0ff; border-color: #4269d7; font-weight: 720; }
 .tabbar button:focus-visible { outline-offset: -3px; }
 form {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  flex-wrap: wrap;
-  column-gap: 11px;
-  row-gap: 10px;
+  gap: 10px 13px;
   padding: 11px 15px 12px;
 }
-.control { display: grid; gap: 5px; min-width: 0; color: #475b78; font-size: 12px; font-weight: 620; white-space: nowrap; }
+.filter-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; min-width: 0; }
+#viewFilters { display: contents; }
+.control { display: grid; gap: 5px; min-width: 0; max-width: 100%; color: #475b78; font-size: 12px; font-weight: 620; white-space: nowrap; }
 .input-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#dateMode-wrap, #storeScope { flex-wrap: wrap; }
 .sep { color: #687c97; font-weight: 400; }
 input, select {
   min-width: 0;
   height: var(--control);
-  padding: 0 8px;
+  padding: 0 10px;
   border: 1px solid #d5dfed;
   border-radius: 6px;
   background: #fff;
   color: #263955;
   font-weight: 460;
 }
+select {
+  appearance: none;
+  padding-right: 29px;
+  background-image: linear-gradient(45deg, transparent 50%, #536987 50%),
+                    linear-gradient(135deg, #536987 50%, transparent 50%);
+  background-position: right 15px center, right 11px center;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
 input:hover, select:hover { border-color: #a9bde1; }
 input::placeholder { color: #637793; }
-input[type=date], input[type=month], input[type=week] { width: 132px; }
-#yearValue { width: 87px; }
-#storeValue { max-width: 132px; }
-#categoryValue { max-width: 155px; }
-#productValue { width: 188px; }
-.actions { display: flex; gap: 7px; margin-left: auto; }
+input[type=date] { width: 138px; }
+input[type=month], input[type=week] { width: 148px; }
+#dateMode { width: 100px; }
+#yearValue { width: 104px; }
+#storeLevel { width: 110px; }
+#storeValue { width: 148px; }
+#sourceValue { width: 128px; }
+#tagValue { width: 104px; }
+#categoryValue { width: 180px; }
+#categoryValue.category-path { width: 244px; }
+#productValue { width: 214px; }
+.actions { display: flex; justify-self: end; gap: 8px; }
+.actions .button { min-width: 64px; }
 .button {
   min-height: var(--control);
   padding: 0 11px;
@@ -370,18 +388,19 @@ td:first-child, th:first-child {
   box-shadow: 2px 0 4px #7798bf10;
 }
 th:first-child { z-index: 4; }
-.sort { display: inline-flex; flex-direction: column; align-items: flex-start; background: none; border: 0; color: inherit; font-weight: inherit; padding: 0; white-space: nowrap; }
-.num .sort { align-items: flex-end; }
+.sort { display: inline-flex; align-items: baseline; gap: 4px; background: none; border: 0; color: inherit; font-weight: inherit; padding: 0; white-space: nowrap; }
 .sort:hover { color: var(--blue); }
 .sort .unit { color: #536b8d; font-size: 10px; letter-spacing: .025em; }
-.sort .order { margin-left: 2px; color: #657f9f; font-size: 9px; font-weight: 500; }
+.sort .order { color: #657f9f; font-size: 9px; font-weight: 500; }
 .sort.active .order { color: var(--blue); }
 .split, .na { color: #607594; }
 .row-open { border: 0; background: none; color: #3058bd; padding: 0; font: inherit; font-weight: 650; }
 .row-open:hover { text-decoration: underline; }
 .empty { text-align: center !important; padding: 32px 15px; color: var(--muted); }
-.pagination { padding: 8px 13px; display: flex; align-items: center; justify-content: end; gap: 7px; color: var(--muted); font-size: 12px; }
-.pagination .button, .pagination select { min-height: 28px; height: 28px; padding: 0 7px; }
+.pagination { padding: 8px 13px; display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 7px; color: var(--muted); font-size: 12px; }
+.pagination .button, .pagination select { min-height: 28px; height: 28px; }
+.pagination .button { padding: 0 8px; }
+.pagination select { width: 106px; }
 
 dialog {
   width: min(650px, calc(100% - 26px));
@@ -422,6 +441,9 @@ dialog::backdrop { background: #1d2c4c55; }
   .card-name { white-space: normal; }
   .result-head { align-items: flex-start; }
 }
+@media (max-width: 620px) {
+  form { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 480px) {
   .top-system, .top-divider { display: none; }
   .page-head { align-items: start; }
@@ -432,9 +454,7 @@ dialog::backdrop { background: #1d2c4c55; }
   .info-mark { display: none; }
   .cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .chart { height: 156px; }
-  #dateMode { flex: none; }
-  #customDate input { width: 111px; }
-  #dateMode-wrap { flex-wrap: wrap; }
+  #customDate input { width: 116px; }
   .result-head { flex-wrap: wrap; }
   .result-head .hint { text-align: left; }
   .dialog-body dl { grid-template-columns: 1fr; gap: 4px; }
@@ -461,17 +481,19 @@ dialog::backdrop { background: #1d2c4c55; }
       <section class="panel" aria-label="分析视图和查询条件">
         <div id="tabs" class="tabbar" role="tablist" aria-label="分析视图"></div>
         <form id="filters">
-          <div class="control"><label for="dateMode">时间范围</label><div class="input-group" id="dateMode-wrap">
-            <select id="dateMode"><option value="custom">自定义</option><option value="year">年</option><option value="month">月</option><option value="week">周</option></select>
-            <div id="customDate" class="input-group"><input id="dateStart" type="date" aria-label="开始日期"><span class="sep">至</span><input id="dateEnd" type="date" aria-label="结束日期"></div>
-            <select id="yearValue" aria-label="查询年份" hidden><option value="2026">2026 年</option><option value="2025">2025 年</option></select>
-            <input id="monthValue" type="month" aria-label="查询月份" hidden><input id="weekValue" type="week" aria-label="查询周" hidden>
-          </div></div>
-          <div class="control"><label for="storeLevel">应用门店</label><div class="input-group">
-            <select id="storeLevel"><option value="all">汇总</option><option value="company">子司</option><option value="warehouse">仓</option><option value="group">仓组</option><option value="store">店</option></select>
-            <select id="storeValue" aria-label="选择应用门店范围" hidden></select>
-          </div></div>
-          <div id="viewFilters" class="input-group" style="gap:9px;flex-wrap:wrap"></div>
+          <div class="filter-fields">
+            <div class="control"><label for="dateMode">时间范围</label><div class="input-group" id="dateMode-wrap">
+              <select id="dateMode"><option value="custom">自定义</option><option value="year">年</option><option value="month">月</option><option value="week">周</option></select>
+              <div id="customDate" class="input-group"><input id="dateStart" type="date" aria-label="开始日期"><span class="sep">至</span><input id="dateEnd" type="date" aria-label="结束日期"></div>
+              <select id="yearValue" aria-label="查询年份" hidden><option value="2026">2026 年</option><option value="2025">2025 年</option></select>
+              <input id="monthValue" type="month" aria-label="查询月份" hidden><input id="weekValue" type="week" aria-label="查询周" hidden>
+            </div></div>
+            <div class="control"><label for="storeLevel">应用门店</label><div class="input-group" id="storeScope">
+              <select id="storeLevel"><option value="all">汇总</option><option value="company">子司</option><option value="warehouse">仓</option><option value="group">仓组</option><option value="store">店</option></select>
+              <select id="storeValue" aria-label="选择应用门店范围" hidden></select>
+            </div></div>
+            <div id="viewFilters"></div>
+          </div>
           <div class="actions"><button class="button" type="button" id="reset">重置</button><button class="button primary" type="submit">查询</button></div>
         </form>
         <p class="filter-error" id="filterError" role="alert" hidden></p>
@@ -611,16 +633,37 @@ function renderTabs(){
 function filterSelect(id,label,choices){
   return '<div class="control"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+commonOptions(choices)+'</select></div>';
 }
-function renderViewFilters(){
-  const categoryTree=new Map([['all','汇总']]);
-  taxonomies.forEach(({path})=>{
-    const count=state.view==='category'||state.view==='position'?1:path.length;
-    for(let length=1;length<=count;length++){
+function categoryOptions(){
+  const options=new Map();
+  for(const {path} of taxonomies){
+    const depth=state.view==='product'?path.length:1;
+    for(let length=1;length<=depth;length++){
       const parts=path.slice(0,length);
-      categoryTree.set(parts.join('|'),parts.join(' / '));
+      options.set(parts.join('|'),parts.join(' / '));
     }
-  });
-  const categories=filterSelect('categoryValue',state.view==='product'?'分类':'一级分类',[...categoryTree]);
+  }
+  return options;
+}
+function readCategoryFilter(){
+  const name=select('categoryValue')?.value.trim();
+  if(!name||name==='汇总') return null;
+  const normalize=value=>value.replace(/\s*[\/／]\s*/g,'/').toLowerCase();
+  const keyword=normalize(name);
+  const options=[...categoryOptions()];
+  const exactPath=options.find(([,label])=>normalize(label)===keyword);
+  if(exactPath) return {name,paths:[exactPath[0]]};
+  const exactNames=options.filter(([path])=>normalize(path.split('|').at(-1))===keyword);
+  const matches=exactNames.length?exactNames:options.filter(([,label])=>normalize(label).includes(keyword));
+  return {name,paths:matches.map(([path])=>path)};
+}
+function renderViewFilters(){
+  const productView=state.view==='product';
+  const categoryLabel=productView?'分类':'一级分类';
+  const categoryLabels=['汇总',...categoryOptions().values()];
+  const categories='<div class="control"><label for="categoryValue">'+categoryLabel+'</label>'+
+    '<input type="search" id="categoryValue"'+(productView?' class="category-path"':'')+
+    ' list="categoryOptions" placeholder="输入'+categoryLabel+'名称" autocomplete="off">'+
+    '<datalist id="categoryOptions">'+commonOptions(categoryLabels.map(label=>[label,label]))+'</datalist></div>';
   const sources=filterSelect('sourceValue',state.view==='search'?'搜索方式':state.view==='product'?'曝光来源':'页面来源',[
     ['all','汇总'],...(state.view==='search'?[]:[['category','分类']]),['keyword','搜索关键词'],['scan','扫码'],
     ...(state.view==='user'?[['cart','采购车']]:[])
@@ -675,7 +718,7 @@ function readQuery(){
   if(!start||!end) throw Error('请选择开始日期和结束日期。');
   if(start>end) throw Error('结束日期须大于或等于开始日期。');
   return {mode,start,end,scope:select('storeLevel').value,shop:select('storeValue').value,
-    category:select('categoryValue')?.value??'all',source:select('sourceValue')?.value??'all',
+    category:readCategoryFilter(),source:select('sourceValue')?.value??'all',
     tag:select('tagValue')?.value??'all',product:select('productValue')?.value.trim().toLowerCase()??''};
 }
 function timeBucket(day,query){
@@ -687,8 +730,10 @@ function matches(event,query){
   if(event.day<query.start||event.day>query.end) return false;
   if(query.scope!=='all'&&event.shop[query.scope]!==query.shop) return false;
   if(state.view!=='search'&&query.source!=='all'&&event.source!==query.source) return false;
-  const category=event.product.taxonomy.path.join('|');
-  if(query.category!=='all'&&category!==query.category&&!category.startsWith(query.category+'|')) return false;
+  if(query.category){
+    const category=event.product.taxonomy.path.join('|');
+    if(!query.category.paths.some(path=>category===path||category.startsWith(path+'|'))) return false;
+  }
   if(query.tag!=='all'&&event.product.tag!==query.tag) return false;
   return !query.product||[event.product.id,event.product.name,event.product.merchant].some(text=>text.toLowerCase().includes(query.product));
 }
@@ -705,7 +750,7 @@ function groupRows(selected,query){
     switch(state.view){
       case 'overview': add({},event,time);break;
       case 'category':
-        if(query.category==='all') add({first:'汇总',second:'',third:'',categoryDepth:0},event,time);
+        if(!query.category) add({first:'汇总',second:'',third:'',categoryDepth:0},event,time);
         add({first,second:'',third:'',categoryDepth:1},event,time);
         add({first,second,third:'',categoryDepth:2},event,time);
         if(third) add({first,second,third,categoryDepth:3},event,time);
@@ -846,7 +891,9 @@ function renderTable(){
     const key=c.sortId??c.id;
     const active=state.sortKey===key;
     const unavailable=(c.unit==='UV'||c.id==='average')&&blockedUV(state.query);
-    const heading='<span>'+c.label+(unavailable?'':(' <span class="order">'+(active?(state.descending?'▼':'▲'):'↕')+'</span>'))+'</span>'+(c.unit?'<span class="unit">'+c.unit+'</span>':'');
+    const unit=c.unit?'<span class="unit">'+c.unit+'</span>':'';
+    const arrow=unavailable?'':'<span class="order" aria-hidden="true">'+(active?(state.descending?'▼':'▲'):'↕')+'</span>';
+    const heading='<span>'+c.label+'</span>'+unit+arrow;
     const content=unavailable?'<span class="sort">'+heading+'</span>':'<button type="button" class="sort'+(active?' active':'')+'" data-sort="'+key+'">'+heading+'</button>';
     return '<th scope="col"'+(c.type?' class="num"':'')+(active?' aria-sort="'+(state.descending?'descending':'ascending')+'"':'')+'>'+content+'</th>';
   }).join('')+'</tr>';
@@ -1004,10 +1051,12 @@ function runQuery(){
   state.page=1;
   state.sortKey='time';
   state.descending=false;
-  const selections=[query.shop||'汇总',sourceLabels[query.source],query.category==='all'?'':query.category.replaceAll('|',' / '),query.tag==='all'?'':query.tag].filter(Boolean);
+  const selections=[query.shop||'汇总',sourceLabels[query.source],query.category?.name,query.tag==='all'?'':query.tag].filter(Boolean);
   select('querySummary').innerHTML='<strong>'+escape(query.start)+' 至 '+escape(query.end)+'</strong> · '+selections.map(escape).join(' · ');
-  select('queryHint').textContent=blockedUV(query)?'自定义跨日 UV 口径待核对，此处以 — 展示':
-    (state.view==='position'?'行数指分类内商品的展示位置':'');
+  const noCategoryMatch=query.category&&!query.category.paths.length;
+  const scopeHint=state.view==='position'?'行数指分类内商品的展示位置':'';
+  select('queryHint').textContent=noCategoryMatch?'未找到匹配分类，请检查分类名称':
+    blockedUV(query)?'自定义跨日 UV 口径待核对，此处以 — 展示':scopeHint;
   select('overall').hidden=state.view!=='overview';
   if(state.view==='overview') renderOverview();
   renderTable();
@@ -1036,10 +1085,10 @@ const sharedTerms=[
   ['停留时长','示例按会话汇总并除以访问 UV 得到人均值。有效访问、会话切分和异常退出的计时口径需校准。']
 ];
 const viewTerms={
-  category:[['分类入口','合并展示一列入口曝光 PV。可选一级分类，查看该分类各层级的数据。自定义跨日 UV 暂以 — 展示。']],
-  position:[['行数','只展示二级、三级分类的行位置。示例中的点击、加购和下单成功按演示商品位置关联。']],
+  category:[['分类入口','合并展示一列入口曝光 PV。可输入一级分类名称，查看该分类各层级的数据。自定义跨日 UV 暂以 — 展示。']],
+  position:[['行数','输入一级分类名称可查询二级、三级分类的商品行位置。示例中的点击、加购和下单成功按演示商品位置关联。']],
   search:[['搜索方式','选择某一种方式时，同时展示全部搜索方式汇总及所选方式。汇总 UV 对两种方式重新去重。']],
-  product:[['商品筛选','商品信息输入框可以匹配商品 ID、商品名称或演示商户名称。商品曝光来源使用演示归因。正式归因字段和路径需与前端核对。']],
+  product:[['商品筛选','可按一至三级分类名称查询。商品信息输入框可以匹配商品 ID、商品名称或演示商户名称。商品曝光来源使用演示归因。正式归因字段和路径需与前端核对。']],
   user:[['用户粒度','每行对应一个统计时段内的单个用户。演示该行的人均停留按单用户计算，等于该行停留时长。']]
 };
 function showDialog(title,body){
@@ -1061,7 +1110,16 @@ function openProduct(sku,time){
   showDialog('商品指标 · '+row.productName,
     '<dl><dt>商品ID</dt><dd>'+escape(sku)+'</dd><dt>时间</dt><dd>'+escape(time)+'</dd><dt>商品标签</dt><dd>'+escape(item.tag)+'</dd>'+metrics+'</dl>');
 }
-select('filters').addEventListener('submit',event=>{event.preventDefault();runQuery();});
+select('viewFilters').addEventListener('compositionstart',event=>{
+  if(event.target.id==='categoryValue') event.target.dataset.composing='';
+});
+select('viewFilters').addEventListener('compositionend',event=>{
+  if(event.target.id==='categoryValue') delete event.target.dataset.composing;
+});
+select('filters').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!select('categoryValue')?.hasAttribute('data-composing')) runQuery();
+});
 select('dateMode').addEventListener('change',syncDate);
 select('storeLevel').addEventListener('change',syncScope);
 select('reset').addEventListener('click',reset);
