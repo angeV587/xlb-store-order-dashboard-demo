@@ -374,8 +374,9 @@ input[type=month], input[type=week] { width: 148px; }
 table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .table-scroll table.wide { min-width: max-content; }
 thead { position: sticky; top: 0; z-index: 3; }
-th { background: #f2f6fc; color: #384e6e; text-align: left; font-weight: 710; vertical-align: middle; }
-td, th { padding: 8px 9px; border-bottom: 1px solid #e9eef5; }
+th { padding: 0; background: #f2f6fc; color: #384e6e; text-align: left; font-weight: 710; vertical-align: middle; }
+td, th { border-bottom: 1px solid #e9eef5; }
+td { padding: 8px 9px; }
 th.num, td.num { text-align: right; }
 td { background: #fff; }
 tr:nth-child(even) td { background: #f9fbfe; }
@@ -388,11 +389,44 @@ td:first-child, th:first-child {
   box-shadow: 2px 0 4px #7798bf10;
 }
 th:first-child { z-index: 4; }
-.sort { display: inline-flex; align-items: baseline; gap: 4px; background: none; border: 0; color: inherit; font-weight: inherit; padding: 0; white-space: nowrap; }
-.sort:hover { color: var(--blue); }
+.sort {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+th.num .sort { justify-content: flex-end; }
+button.sort:hover, button.sort.active { color: var(--blue); background: #e9f0fc; }
+button.sort:focus-visible { outline-offset: -2px; }
 .sort .unit { color: #536b8d; font-size: 10px; letter-spacing: .025em; }
-.sort .order { color: #657f9f; font-size: 9px; font-weight: 500; }
-.sort.active .order { color: var(--blue); }
+.sort .order {
+  display: inline-grid;
+  flex: 0 0 18px;
+  height: 22px;
+  place-content: center;
+  gap: 3px;
+  color: #63799a;
+  background: #e3ebf7;
+  border-radius: 4px;
+}
+.sort .order::before, .sort .order::after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-inline: 4px solid transparent;
+}
+.sort .order::before { border-bottom: 5px solid currentColor; }
+.sort .order::after { border-top: 5px solid currentColor; }
+th[aria-sort] .order { background: #d9e6fd; color: #63799a; }
+th[aria-sort=ascending] .order::before, th[aria-sort=descending] .order::after { color: #284eb7; }
+th[aria-sort=ascending] .order::after, th[aria-sort=descending] .order::before { opacity: .55; }
 .split, .na { color: #607594; }
 .row-open { border: 0; background: none; color: #3058bd; padding: 0; font: inherit; font-weight: 650; }
 .row-open:hover { text-decoration: underline; }
@@ -511,7 +545,7 @@ dialog::backdrop { background: #1d2c4c55; }
           </div>
         </div>
         <section class="panel table-panel">
-          <header class="panel-head"><h2 id="tableTitle">时间明细</h2><small id="tableHint">点击列名排序</small></header>
+          <header class="panel-head"><h2 id="tableTitle">时间明细</h2><small id="tableHint">点击表头排序</small></header>
           <div id="tableScroll" class="table-scroll" tabindex="0" aria-label="数据表，可横向滚动"><table id="reportTable"><thead></thead><tbody></tbody></table></div>
           <div class="pagination"><span id="rowCount"></span><button class="button" type="button" id="previous">上一页</button><span id="pageNo"></span><button class="button" type="button" id="next">下一页</button><select id="pageSize" aria-label="每页条数"><option value="10">10 条/页</option><option value="20">20 条/页</option><option value="50">50 条/页</option></select></div>
         </section>
@@ -892,7 +926,7 @@ function renderTable(){
     const active=state.sortKey===key;
     const unavailable=(c.unit==='UV'||c.id==='average')&&blockedUV(state.query);
     const unit=c.unit?'<span class="unit">'+c.unit+'</span>':'';
-    const arrow=unavailable?'':'<span class="order" aria-hidden="true">'+(active?(state.descending?'▼':'▲'):'↕')+'</span>';
+    const arrow=unavailable?'':'<span class="order" aria-hidden="true"></span>';
     const heading='<span>'+c.label+'</span>'+unit+arrow;
     const content=unavailable?'<span class="sort">'+heading+'</span>':'<button type="button" class="sort'+(active?' active':'')+'" data-sort="'+key+'">'+heading+'</button>';
     return '<th scope="col"'+(c.type?' class="num"':'')+(active?' aria-sort="'+(state.descending?'descending':'ascending')+'"':'')+'>'+content+'</th>';
@@ -910,8 +944,8 @@ function renderTable(){
 function updateTableHint(){
   const viewport=select('tableScroll');
   select('tableHint').textContent=viewport.scrollWidth>viewport.clientWidth
-    ? '左右滚动查看更多列 · 点击列名排序'
-    : '点击列名排序';
+    ? '左右滚动查看更多列 · 点击表头排序'
+    : '点击表头排序';
 }
 function renderSparklines(){
   if(state.trendRows.length<2) return;
