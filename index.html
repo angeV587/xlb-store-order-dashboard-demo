@@ -240,6 +240,22 @@ input[type=month], input[type=week] { width: 148px; }
 }
 .result-head strong { color: #344a69; font-weight: 680; font-variant-numeric: tabular-nums; }
 .result-head .hint { color: #80551a; text-align: right; }
+.summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.summary-title { display: flex; align-items: baseline; gap: 7px 11px; flex-wrap: wrap; }
+.summary-title h2 { margin: 0; font-size: 15px; font-weight: 730; }
+#summaryContext { color: var(--muted); font-size: 12px; }
+.summary-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.summary-controls label { font-size: 12px; color: #475b78; font-weight: 620; }
+#summaryGrain, #trendGrain { width: 90px; }
+#trendRange { max-width: 100%; }
+.trend-period { flex-wrap: wrap; }
 .cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; margin-bottom: 12px; }
 .card {
   --card-color: #4169d5;
@@ -512,11 +528,36 @@ dialog::backdrop { background: #1d2c4c55; }
         <div><h1>门店订单埋点看板</h1><p>查看商城访问、选品与下单表现</p></div>
         <div class="page-tools"><span class="sample">示例数据</span><button class="button info-button" id="openDefinitions"><span class="info-mark" aria-hidden="true">i</span>指标口径</button></div>
       </div>
+      <section id="overviewSummary" aria-labelledby="summaryHeading" hidden>
+        <header class="summary-head">
+          <div class="summary-title">
+            <h2 id="summaryHeading">汇总数据</h2>
+            <span id="summaryContext" aria-live="polite"></span>
+          </div>
+          <div id="summaryControls" class="summary-controls">
+            <label for="summaryGrain">汇总周期</label>
+            <select id="summaryGrain"><option value="day">自然日</option><option value="week">自然周</option><option value="month">自然月</option></select>
+            <input id="summaryDay" type="date" aria-label="汇总日期" value="2026-12-02">
+            <input id="summaryWeek" type="week" aria-label="汇总周" value="2026-W48" hidden>
+            <input id="summaryMonth" type="month" aria-label="汇总月份" value="2026-11" hidden>
+          </div>
+        </header>
+        <div id="cards" class="cards" aria-label="关键指标"></div>
+      </section>
       <section class="panel" aria-label="分析视图和查询条件">
         <div id="tabs" class="tabbar" role="tablist" aria-label="分析视图"></div>
         <form id="filters">
           <div class="filter-fields">
-            <div class="control"><label for="dateMode">时间范围</label><div class="input-group" id="dateMode-wrap">
+            <div id="trendGranularity" class="control"><label for="trendGrain">趋势粒度</label>
+              <select id="trendGrain"><option value="day">日</option><option value="week">周</option><option value="month">月</option></select>
+            </div>
+            <div id="trendRange" class="control" role="group" aria-labelledby="trendRangeLabel">
+              <span id="trendRangeLabel">趋势时间范围</span>
+              <div id="trendDayRange" class="input-group trend-period"><input id="trendDayStart" type="date" aria-label="趋势开始日期"><span class="sep">至</span><input id="trendDayEnd" type="date" aria-label="趋势结束日期"></div>
+              <div id="trendWeekRange" class="input-group trend-period" hidden><input id="trendWeekStart" type="week" aria-label="趋势开始周"><span class="sep">至</span><input id="trendWeekEnd" type="week" aria-label="趋势结束周"></div>
+              <div id="trendMonthRange" class="input-group trend-period" hidden><input id="trendMonthStart" type="month" aria-label="趋势开始月份"><span class="sep">至</span><input id="trendMonthEnd" type="month" aria-label="趋势结束月份"></div>
+            </div>
+            <div id="detailRange" class="control" hidden><label for="dateMode">时间范围</label><div class="input-group" id="dateMode-wrap">
               <select id="dateMode"><option value="custom">自定义</option><option value="year">年</option><option value="month">月</option><option value="week">周</option></select>
               <div id="customDate" class="input-group"><input id="dateStart" type="date" aria-label="开始日期"><span class="sep">至</span><input id="dateEnd" type="date" aria-label="结束日期"></div>
               <select id="yearValue" aria-label="查询年份" hidden><option value="2026">2026 年</option><option value="2025">2025 年</option></select>
@@ -535,13 +576,12 @@ dialog::backdrop { background: #1d2c4c55; }
       <section id="results" role="tabpanel" aria-labelledby="tab-overview">
         <div class="result-head" aria-live="polite"><div id="querySummary"></div><div class="hint" id="queryHint"></div></div>
         <div id="overall">
-          <div id="cards" class="cards" aria-label="关键指标"></div>
           <div class="analysis">
             <section class="panel">
               <header class="panel-head"><h2>指标趋势 <small id="chartMetric"></small></h2><div class="switch" aria-label="趋势统计单位" id="chartMode"><button type="button" data-unit="pv" aria-pressed="true">PV</button><button type="button" data-unit="uv" aria-pressed="false">UV</button></div></header>
               <div class="chart"><canvas id="trend" role="img" aria-label="指标趋势，详细数值见下方时间明细"></canvas><div class="chart-guide" id="chartGuide" aria-hidden="true" hidden></div><div class="chart-tip" id="chartTip" hidden></div></div>
             </section>
-            <section class="panel"><header class="panel-head"><h2>商品曝光与转化</h2><small>按 PV 统计</small></header><div class="steps" id="steps"></div></section>
+            <section class="panel"><header class="panel-head"><h2>商品曝光与转化</h2><small id="conversionPeriod"></small></header><div class="steps" id="steps"></div></section>
           </div>
         </div>
         <section class="panel table-panel">
@@ -654,6 +694,48 @@ function sample(){
   return events;
 }
 const events=sample();
+const periodControls={
+  day:{start:'trendDayStart',end:'trendDayEnd',range:'trendDayRange',summary:'summaryDay'},
+  week:{start:'trendWeekStart',end:'trendWeekEnd',range:'trendWeekRange',summary:'summaryWeek'},
+  month:{start:'trendMonthStart',end:'trendMonthEnd',range:'trendMonthRange',summary:'summaryMonth'}
+};
+const grainLabels={day:'自然日',week:'自然周',month:'自然月'};
+const commonInputIds=[
+  'dateMode','dateStart','dateEnd','yearValue','monthValue','weekValue','storeLevel','storeValue','trendGrain',
+  ...Object.values(periodControls).flatMap(({start,end})=>[start,end])
+];
+const overviewCache=new Map();
+function periodBounds(grain,value){
+  if(!value) return null;
+  if(grain==='month') return {start:value+'-01',end:monthEnd(value)};
+  if(grain==='week'){
+    const start=weekStart(value);
+    return {start,end:shift(start,6)};
+  }
+  return {start:value,end:value};
+}
+// The demo prepares one record per natural period and scope, like the warehouse output.
+function overviewPeriods(grain,{scope,shop}){
+  const cacheKey=JSON.stringify([grain,scope,shop]);
+  if(overviewCache.has(cacheKey)) return overviewCache.get(cacheKey);
+  const grouped=new Map();
+  for(const event of events){
+    if(scope!=='all'&&event.shop[scope]!==shop) continue;
+    const time=grain==='month'?event.day.slice(0,7):grain==='week'?monday(event.day):event.day;
+    if(!grouped.has(time)) grouped.set(time,[]);
+    grouped.get(time).push(event);
+  }
+  const rows=[];
+  for(const [time,group] of grouped){
+    const start=grain==='month'?time+'-01':time;
+    const end=grain==='month'?monthEnd(time):grain==='week'?shift(start,6):start;
+    if(start<sampleStart||end>lastDay) continue;
+    const label=grain==='week'?start+' ～ '+end:time;
+    rows.push({time:label,start,end,...aggregate(group)});
+  }
+  overviewCache.set(cacheKey,rows);
+  return rows;
+}
 const state={view:'overview',query:null,sortKey:'time',descending:false,page:1,pageSize:10,metric:'impression',unit:'pv',rows:[],trendRows:[]};
 
 function commonOptions(values){
@@ -661,7 +743,7 @@ function commonOptions(values){
 }
 function renderTabs(){
   select('tabs').innerHTML=Object.entries(views).map(([key,view])=>
-    '<button type="button" id="tab-'+key+'" role="tab" aria-controls="results" aria-selected="'+(key===state.view)+'" tabindex="'+(key===state.view?0:-1)+'" data-view="'+key+'">'+view.label+'</button>').join('');
+    '<button type="button" id="tab-'+key+'" role="tab" aria-controls="'+(key==='overview'?'overviewSummary results':'results')+'" aria-selected="'+(key===state.view)+'" tabindex="'+(key===state.view?0:-1)+'" data-view="'+key+'">'+view.label+'</button>').join('');
   select('results').setAttribute('aria-labelledby','tab-'+state.view);
 }
 function filterSelect(id,label,choices){
@@ -713,6 +795,14 @@ function syncDate(){
     select(id).hidden=key!==mode;
   }
 }
+function syncTrendControls(){
+  const overview=state.view==='overview';
+  select('trendGranularity').hidden=!overview;
+  select('trendRange').hidden=!overview;
+  select('detailRange').hidden=overview;
+  const grain=select('trendGrain').value;
+  for(const [key,{range}] of Object.entries(periodControls)) select(range).hidden=key!==grain;
+}
 function syncScope(){
   const level=select('storeLevel').value;
   const values=level==='all'?[]:[...new Set(shops.map(shop=>shop[level]))];
@@ -726,17 +816,36 @@ function reset(){
   select('yearValue').value='2026';
   select('monthValue').value='2026-11';
   select('weekValue').value='2026-W48';
+  select('trendGrain').value='day';
+  select('trendDayStart').value='2026-11-26';
+  select('trendDayEnd').value=lastDay;
+  select('trendWeekStart').value='2026-W45';
+  select('trendWeekEnd').value='2026-W48';
+  select('trendMonthStart').value='2026-10';
+  select('trendMonthEnd').value='2026-11';
   select('storeLevel').value='all';
   select('pageSize').value='10';
   state.pageSize=10;
   state.metric='impression';
   state.unit='pv';
   syncDate();
+  syncTrendControls();
   syncScope();
   renderViewFilters();
   runQuery();
 }
 function readQuery(){
+  const scope=select('storeLevel').value;
+  const shop=select('storeValue').value;
+  if(state.view==='overview'){
+    const grain=select('trendGrain').value;
+    const {start:startId,end:endId}=periodControls[grain];
+    const start=periodBounds(grain,select(startId).value)?.start;
+    const end=periodBounds(grain,select(endId).value)?.end;
+    if(!start||!end) throw Error('请选择趋势的起止时间。');
+    if(start>end) throw Error('结束时间须大于或等于开始时间。');
+    return {grain,start,end,scope,shop,source:'all',tag:'all'};
+  }
   const mode=select('dateMode').value;
   const year=select('yearValue').value;
   const month=select('monthValue').value;
@@ -751,7 +860,7 @@ function readQuery(){
   const [start,end]=bounds[mode];
   if(!start||!end) throw Error('请选择开始日期和结束日期。');
   if(start>end) throw Error('结束日期须大于或等于开始日期。');
-  return {mode,start,end,scope:select('storeLevel').value,shop:select('storeValue').value,
+  return {mode,start,end,scope,shop,
     category:readCategoryFilter(),source:select('sourceValue')?.value??'all',
     tag:select('tagValue')?.value??'all',product:select('productValue')?.value.trim().toLowerCase()??''};
 }
@@ -782,7 +891,6 @@ function groupRows(selected,query){
     const time=timeBucket(event.day,query);
     const [first,second,third]=event.product.taxonomy.path;
     switch(state.view){
-      case 'overview': add({},event,time);break;
       case 'category':
         if(!query.category) add({first:'汇总',second:'',third:'',categoryDepth:0},event,time);
         add({first,second:'',third:'',categoryDepth:1},event,time);
@@ -948,10 +1056,10 @@ function updateTableHint(){
     : '点击表头排序';
 }
 function renderSparklines(){
-  if(state.trendRows.length<2) return;
+  if(state.summaryRows.length<2) return;
   select('cards').querySelectorAll('.card').forEach(card=>{
     const canvas=card.querySelector('canvas');
-    const values=state.trendRows.map(row=>row[card.dataset.metric+'PV']);
+    const values=state.summaryRows.map(row=>row[card.dataset.metric+'PV']);
     const width=canvas.clientWidth;
     const height=canvas.clientHeight;
     const scale=window.devicePixelRatio||1;
@@ -975,6 +1083,20 @@ function renderSparklines(){
     ctx.stroke();
   });
 }
+function updateSummary(){
+  const grain=select('summaryGrain').value;
+  for(const [key,{summary}] of Object.entries(periodControls)) select(summary).hidden=key!==grain;
+  const value=select(periodControls[grain].summary).value;
+  const bounds=periodBounds(grain,value);
+  const periods=overviewPeriods(grain,state.query);
+  state.totals=bounds?periods.find(row=>row.start===bounds.start)??null:null;
+  state.summaryRows=state.totals?periods.filter(row=>row.start<=bounds.start).slice(-7):[];
+  const period=bounds?(grain==='week'?bounds.start+' 至 '+bounds.end:value):'请选择汇总周期';
+  const scope=state.query.shop||'全部门店';
+  select('summaryContext').textContent=period+' · '+scope+(bounds&&!state.totals?' · 暂无该周期的示例数据':'');
+  select('conversionPeriod').textContent='汇总 · '+period;
+  renderOverview();
+}
 function renderOverview(){
   const basis=state.totals;
   select('cards').innerHTML=overallMetrics.map(key=>{
@@ -982,7 +1104,7 @@ function renderOverview(){
     const uv=num(basis?.[key+'UV']);
     return '<button type="button" class="panel card" aria-pressed="'+(key===state.metric)+'" data-metric="'+key+'" title="查看'+statNames[key]+'趋势">'+
       '<span class="card-name">'+statNames[key]+' <span class="card-token">PV</span></span><span class="card-value">'+pv+'</span>'+
-      '<span class="card-sub">UV '+uv+'</span><canvas class="spark" aria-hidden="true"'+(state.trendRows.length>1?'':' hidden')+'></canvas></button>';
+      '<span class="card-sub">UV '+uv+'</span><canvas class="spark" aria-hidden="true"'+(state.summaryRows.length>1?'':' hidden')+'></canvas></button>';
   }).join('');
   select('steps').innerHTML=[['商品曝光',basis?.impressionPV,basis?.impressionPV?1:null],['商品加购',basis?.cartPV,basis?.addRate],['商品下单成功',basis?.orderPV,basis?.orderRate]].map(([label,value,rate],i)=>
     '<div class="step"><div class="step-label"><span class="step-name">'+label+'</span>'+
@@ -1077,22 +1199,23 @@ function runQuery(){
   }
   select('filterError').hidden=true;
   state.query=query;
-  state.commonInputs=Object.fromEntries(['dateMode','dateStart','dateEnd','yearValue','monthValue','weekValue','storeLevel','storeValue'].map(id=>[id,select(id).value]));
-  const selected=eligible(query);
-  state.rows=groupRows(selected,query);
-  state.totals=selected.length?aggregate(selected):null;
-  state.trendRows=state.view==='overview'?[...state.rows].sort(defaultOrder):[];
+  state.commonInputs=Object.fromEntries(commonInputIds.map(id=>[id,select(id).value]));
+  const overview=state.view==='overview';
+  state.trendRows=overview?overviewPeriods(query.grain,query).filter(row=>row.start>=query.start&&row.end<=query.end):[];
+  state.rows=overview?state.trendRows:groupRows(eligible(query),query);
   state.page=1;
   state.sortKey='time';
   state.descending=false;
   const selections=[query.shop||'汇总',sourceLabels[query.source],query.category?.name,query.tag==='all'?'':query.tag].filter(Boolean);
-  select('querySummary').innerHTML='<strong>'+escape(query.start)+' 至 '+escape(query.end)+'</strong> · '+selections.map(escape).join(' · ');
+  const queryScope=overview?['按'+grainLabels[query.grain],...selections]:selections;
+  select('querySummary').innerHTML='<strong>'+escape(query.start)+' 至 '+escape(query.end)+'</strong> · '+queryScope.map(escape).join(' · ');
   const noCategoryMatch=query.category&&!query.category.paths.length;
   const scopeHint=state.view==='position'?'行数指分类内商品的展示位置':'';
   select('queryHint').textContent=noCategoryMatch?'未找到匹配分类，请检查分类名称':
     blockedUV(query)?'自定义跨日 UV 口径待核对，此处以 — 展示':scopeHint;
-  select('overall').hidden=state.view!=='overview';
-  if(state.view==='overview') renderOverview();
+  select('overviewSummary').hidden=!overview;
+  select('overall').hidden=!overview;
+  if(overview) updateSummary();
   renderTable();
   select('tableScroll').scrollTo(0,0);
   return true;
@@ -1101,24 +1224,29 @@ function switchView(view,category){
   if(view===state.view) return;
   state.view=view;
   if(state.commonInputs){
-    for(const id of ['dateMode','dateStart','dateEnd','yearValue','monthValue','weekValue','storeLevel']) select(id).value=state.commonInputs[id];
+    for(const id of commonInputIds) if(id!=='storeValue') select(id).value=state.commonInputs[id];
     syncDate();
     syncScope();
     select('storeValue').value=state.commonInputs.storeValue;
   }
   renderTabs();
+  syncTrendControls();
   renderViewFilters();
   if(category) select('categoryValue').value=category;
   runQuery();
 }
 const sharedTerms=[
-  ['PV / UV','PV 为动作次数，UV 为同一统计范围内触发该动作的去重用户数。汇总 UV 按用户重新去重。'],
-  ['时间','自定义和按周查询展示自然日，按月查询展示自然周，按年查询展示自然月。月内首尾周按查询范围截取。'],
+  ['PV / UV','PV 为动作次数，UV 为同一统计周期内触发该动作的去重用户数。'],
   ['转化率','商品加购或下单成功 PV ÷ 商品曝光 PV。分母为 0 时显示 —。'],
   ['下单成功','演示使用模拟成功记录。正式统计需确定提交成功和审核成功的取舍，以及同一订单或商品的去重口径。'],
   ['停留时长','示例按会话汇总并除以访问 UV 得到人均值。有效访问、会话切分和异常退出的计时口径需校准。']
 ];
+const detailTimeTerm=['时间','自定义和按周查询展示自然日，按月查询展示自然周，按年查询展示自然月。月内首尾周按查询范围截取。'];
 const viewTerms={
+  overview:[
+    ['汇总周期','指标卡和商品曝光与转化读取所选一个自然日、自然周或自然月的预汇总结果。'],
+    ['趋势粒度','按日、周、月自选起止日期、周或月份，每个点使用该自然周期预汇总的去重 UV。示例周与月数据覆盖完整的自然周期。']
+  ],
   category:[['分类入口','合并展示一列入口曝光 PV。可输入一级分类名称，查看该分类各层级的数据。自定义跨日 UV 暂以 — 展示。']],
   position:[['行数','输入一级分类名称可查询二级、三级分类的商品行位置。示例中的点击、加购和下单成功按演示商品位置关联。']],
   search:[['搜索方式','选择某一种方式时，同时展示全部搜索方式汇总及所选方式。汇总 UV 对两种方式重新去重。']],
@@ -1131,7 +1259,7 @@ function showDialog(title,body){
   select('details').showModal();
 }
 function openDefinitions(){
-  const entries=[...sharedTerms,...(viewTerms[state.view]??[])];
+  const entries=[...sharedTerms,...(state.view==='overview'?[]:[detailTimeTerm]),...(viewTerms[state.view]??[])];
   showDialog('指标口径 · '+views[state.view].label,'<dl>'+entries.map(([term,value])=>'<dt>'+term+'</dt><dd>'+value+'</dd>').join('')+
     '</dl><p class="note">示例数据日期为 2026-10-01 至 2026-12-02。组织、商品和用户均为模拟示例。</p>');
 }
@@ -1155,6 +1283,8 @@ select('filters').addEventListener('submit',event=>{
   if(!select('categoryValue')?.hasAttribute('data-composing')) runQuery();
 });
 select('dateMode').addEventListener('change',syncDate);
+select('trendGrain').addEventListener('change',syncTrendControls);
+select('summaryControls').addEventListener('change',updateSummary);
 select('storeLevel').addEventListener('change',syncScope);
 select('reset').addEventListener('click',reset);
 select('tabs').addEventListener('click',event=>{
